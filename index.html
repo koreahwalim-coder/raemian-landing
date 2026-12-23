@@ -279,6 +279,78 @@ td {
         font-size: 18px;
     }
 }
+
+/* 채널 바로가기: 외부 아이콘 파일에 의존하지 않는 모바일 대응 버튼 */
+.channel-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+.channel-shortcut {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 82px;
+    padding: 10px 6px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    color: #333;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    box-sizing: border-box;
+    transition: background .15s, border-color .15s;
+}
+.channel-shortcut:hover { background: #f7faff; border-color: #bfcee2; }
+.channel-shortcut:focus-visible { outline: 3px solid #1976d2; outline-offset: 2px; }
+.shortcut-icon {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: #fff;
+}
+.shortcut-blog { background: #03c75a; font-size: 12px; font-weight: 900; letter-spacing: -.5px; }
+.shortcut-video { background: #ff0033; }
+.shortcut-video::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 13px solid #fff;
+    margin-left: 3px;
+}
+.shortcut-home { background: #1976d2; }
+.shortcut-home::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    width: 0;
+    height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-bottom: 11px solid #fff;
+}
+.shortcut-home::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    width: 15px;
+    height: 12px;
+    background: #fff;
+    border-radius: 0 0 2px 2px;
+}
+@media (max-width: 480px) {
+    .channel-shortcuts { gap: 7px; }
+    .channel-shortcut { font-size: 12px; min-height: 78px; }
+}
 </style>
 </head>
 <body>
@@ -301,6 +373,20 @@ td {
             <h1>래미안포레스티지 실거래가</h1>
         </div>
         <p class="sub-text">최근 매매·전월세 거래 내역</p>
+        <nav class="channel-shortcuts" aria-label="뉴화림부동산 채널 바로가기">
+            <a class="channel-shortcut" href="https://blog.naver.com/apartmentgirl" target="_blank" rel="noopener noreferrer">
+                <span class="shortcut-icon shortcut-blog" aria-hidden="true">blog</span>
+                <span>네이버 블로그</span>
+            </a>
+            <a class="channel-shortcut" href="https://www.youtube.com/@뉴화림부동산TV" target="_blank" rel="noopener noreferrer">
+                <span class="shortcut-icon shortcut-video" aria-hidden="true"></span>
+                <span>유튜브</span>
+            </a>
+            <a class="channel-shortcut" href="https://뉴화림.kr/wharim.html" target="_blank" rel="noopener noreferrer">
+                <span class="shortcut-icon shortcut-home" aria-hidden="true"></span>
+                <span>홈페이지</span>
+            </a>
+        </nav>
     </div>
 
     <div class="card">
@@ -673,14 +759,20 @@ td {
     <div class="card sns-wrap">
         <div class="sns-title">뉴화림부동산 채널</div>
         <p class="sns-desc">실매물 영상과 최신 시세는 아래 채널에서 바로 확인하실 수 있습니다.</p>
-        <div class="sns-links">
-            <a class="youtube" href="https://www.youtube.com/@뉴화림부동산tv" target="_blank" rel="noopener noreferrer">
-                ▶ 유튜브 : 뉴화림부동산TV
+        <nav class="channel-shortcuts" aria-label="뉴화림부동산 채널 바로가기">
+            <a class="channel-shortcut" href="https://blog.naver.com/apartmentgirl" target="_blank" rel="noopener noreferrer">
+                <span class="shortcut-icon shortcut-blog" aria-hidden="true">blog</span>
+                <span>네이버 블로그</span>
             </a>
-<a class="blog" href="https://뉴화림.kr/" target="_blank" rel="noopener noreferrer" style="color:#1976d2;">
-                ▶ 홈페이지 : 뉴화림부동산
+            <a class="channel-shortcut" href="https://www.youtube.com/@뉴화림부동산TV" target="_blank" rel="noopener noreferrer">
+                <span class="shortcut-icon shortcut-video" aria-hidden="true"></span>
+                <span>유튜브</span>
             </a>
-        </div>
+            <a class="channel-shortcut" href="https://뉴화림.kr/wharim.html" target="_blank" rel="noopener noreferrer">
+                <span class="shortcut-icon shortcut-home" aria-hidden="true"></span>
+                <span>홈페이지</span>
+            </a>
+        </nav>
     </div>
 
 </div>
