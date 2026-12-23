@@ -17,33 +17,68 @@ body {
     margin: auto;
 }
 .brand-bar {
-    background: #111;
+    background: linear-gradient(135deg, #10182a 0%, #172e47 100%);
     color: #fff;
-    padding: 12px 10px;
+    padding: 26px 18px 22px;
     border-radius: 12px;
     margin-bottom: 20px;
     text-align: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 16px rgba(16,24,42,.15);
 }
 .brand-inner {
     display: flex;
-    justify-content: center;
-    gap: 12px;
-    font-size: 16px;
-    font-weight: bold;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
 }
 .brand-name {
+    margin: 0;
     color: #fff;
-}
-.brand-call {
-    color: #ffd54f;
-    text-decoration: none;
+    font-size: clamp(30px, 6vw, 42px);
+    line-height: 1.25;
+    font-weight: 900;
+    letter-spacing: -1.5px;
 }
 .brand-sub {
-    font-size: 13px;
-    margin-top: 4px;
-    color: #ccc;
+    font-size: clamp(12px, 2.8vw, 15px);
+    margin: 9px 0 18px;
+    color: #dce6f2;
+    line-height: 1.5;
+}
+.brand-contacts {
+    width: 100%;
+    max-width: 530px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+.brand-call {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 70px;
+    padding: 10px 4px;
+    box-sizing: border-box;
+    color: #ffd54f;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,.24);
+    background: rgba(255,255,255,.07);
+    border-radius: 10px;
+}
+.brand-call:hover { background: rgba(255,255,255,.14); }
+.brand-call:focus-visible { outline: 3px solid #ffd54f; outline-offset: 2px; }
+.brand-contact-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #e3eaf4;
+}
+.brand-contact-number {
+    font-weight: 800;
+    font-size: clamp(14px, 3.5vw, 23px);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    letter-spacing: -.4px;
 }
 .card {
     background: #fff;
@@ -357,14 +392,22 @@ td {
 
 <div class="container">
 
-    <div class="brand-bar">
+    <header class="brand-bar">
         <div class="brand-inner">
-            <span class="brand-name">뉴화림부동산</span>
-            <a href="tel:051-555-9982" class="brand-call">☎ 051-555-9982</a>
-            <a href="tel:010-3567-7087" class="brand-call">📞 010-3567-7087</a>
+            <p class="brand-name">뉴화림부동산</p>
+            <p class="brand-sub">래미안포레스티지 전문 · 실매물 빠른 상담</p>
+            <div class="brand-contacts">
+                <a href="tel:051-555-9982" class="brand-call">
+                    <span class="brand-contact-label">대표전화</span>
+                    <span class="brand-contact-number">051-555-9982</span>
+                </a>
+                <a href="tel:010-3567-7087" class="brand-call">
+                    <span class="brand-contact-label">휴대전화</span>
+                    <span class="brand-contact-number">010-3567-7087</span>
+                </a>
+            </div>
         </div>
-        <div class="brand-sub">래미안포레스티지 전문 · 실매물 빠른 상담</div>
-    </div>
+    </header>
 
     <div class="card title-card">
         <p class="top-alert">상담 문의 환영</p>
