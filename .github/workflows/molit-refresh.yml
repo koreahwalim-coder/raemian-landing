@@ -1,8 +1,5 @@
 name: MOLIT transaction refresh
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/molit-refresh.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -10,7 +7,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '0 8-20 * * 1-6'
+    - cron: '0 8 * * 1-6'
       timezone: Asia/Seoul
 permissions:
   contents: write
@@ -20,7 +17,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 58
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Unit tests
@@ -30,30 +27,22 @@ jobs:
         env:
           MOLIT_API_KEY: ${{ secrets.MOLIT_API_KEY }}
           ENABLED: ${{ vars.MOLIT_PUBLISH_ENABLED != 'false' }}
-          REQUESTED: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.publish }}
+          REQUESTED: ${{ github.event_name == 'schedule' || inputs.publish }}
         shell: bash
         run: |
           flags=()
           if [[ "$GITHUB_REF_NAME" == main && "$ENABLED" == true && "$REQUESTED" == true ]]; then
             flags+=(--apply)
           fi
-          max_attempts=1
-          if [[ ${#flags[@]} -gt 0 ]]; then max_attempts=6; fi
-          for ((attempt=1; attempt<=max_attempts; attempt++)); do
-            echo "Attempt $attempt / $max_attempts"
-            set +e
-            python3 -u scripts/molit_refresh.py "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/molit-result.txt"
-            status=${PIPESTATUS[0]}
-            set -e
-            cat "$RUNNER_TEMP/molit-result.txt" >> "$GITHUB_STEP_SUMMARY"
-            if [[ "$status" != 1 || "$attempt" == "$max_attempts" ]]; then break; fi
-            echo 'Verification incomplete; retry in 5 minutes.'
-            sleep 300
-          done
+          set +e
+          python3 -u scripts/molit_refresh.py "${flags[@]}" 2>&1 | tee "$RUNNER_TEMP/molit-result.txt"
+          status=${PIPESTATUS[0]}
+          set -e
+          cat "$RUNNER_TEMP/molit-result.txt" >> "$GITHUB_STEP_SUMMARY"
           echo "status=$status" >> "$GITHUB_OUTPUT"
           if [[ "$status" != 0 && "$status" != 1 ]]; then exit "$status"; fi
       - name: Publish only verified HTML change
-        if: ${{ success() && github.ref_name == 'main' && vars.MOLIT_PUBLISH_ENABLED != 'false' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.publish) }}
+        if: ${{ success() && github.ref_name == 'main' && vars.MOLIT_PUBLISH_ENABLED != 'false' && (github.event_name == 'schedule' || inputs.publish) }}
         shell: bash
         run: |
           if git diff --quiet -- index.html; then echo 'No verified changes.'; exit 0; fi
