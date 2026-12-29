@@ -7,8 +7,8 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '0 8 * * 1-6'
-      timezone: Asia/Seoul
+    # Sunday–Friday 22:47 UTC = Monday–Saturday 07:47 KST
+    - cron: '47 22 * * 0-5'
 permissions:
   contents: write
 concurrency:
