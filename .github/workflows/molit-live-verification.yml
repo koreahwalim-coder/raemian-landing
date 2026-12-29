@@ -1,0 +1,32 @@
+name: MOLIT live verification (read only)
+on:
+  push:
+    branches:
+      - molit-api-refresh-20261229
+permissions:
+  contents: read
+concurrency:
+  group: molit-live-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        run: python3 -m unittest discover -s scripts -p 'test_molit_refresh.py' -v
+      - name: Query official API without publishing
+        env:
+          MOLIT_API_KEY: ${{ secrets.MOLIT_API_KEY }}
+        shell: bash
+        run: |
+          set +e
+          python3 scripts/molit_refresh.py 2>&1 | tee "$RUNNER_TEMP/molit-result.txt"
+          status=${PIPESTATUS[0]}
+          set -e
+          cat "$RUNNER_TEMP/molit-result.txt" >> "$GITHUB_STEP_SUMMARY"
+          git diff --exit-code -- index.html
+          exit "$status"
