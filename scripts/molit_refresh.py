@@ -2,10 +2,13 @@
 """MOLIT transaction refresh. Dry-run by default; never writes on incomplete data."""
 import argparse
 import datetime as dt
+import http.client
 import os
 import re
 import sys
+import ssl
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -140,21 +143,39 @@ def decode_page(xml):
         raise VerificationError("Missing valid totalCount")
     return int(total), root.findall("./body/items/item")
 
+# Retry the failed page, not the already verified pages or the whole job.
+# A wider delay allows transient transport outages to recover within the daily run.
+RETRY_DELAYS = (2, 15, 60, 120)
+RETRYABLE_HTTP = {408, 500, 502, 503, 504}
+
+def retryable_connection_error(error):
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in RETRYABLE_HTTP
+    if isinstance(error, urllib.error.URLError):
+        return not isinstance(error.reason, ssl.SSLCertVerificationError)
+    return isinstance(error, (TimeoutError, ConnectionError, http.client.RemoteDisconnected,
+                              http.client.IncompleteRead)) and not isinstance(error, ssl.SSLCertVerificationError)
+
 def fetch_page(key, region, month, kind, page):
     query = urllib.parse.urlencode({"serviceKey":urllib.parse.unquote(key),
         "LAWD_CD":region,"DEAL_YMD":month,"pageNo":page,"numOfRows":PAGE_SIZE})
     url = BASE + ENDPOINTS[kind] + "?" + query
-    # Exceptions deliberately omit URL and secret.
-    for attempt in range(3):
+    # Never log exception messages or URLs: they can contain the secret key.
+    for attempt in range(len(RETRY_DELAYS) + 1):
         try:
             with urllib.request.urlopen(url, timeout=35) as response:
                 return decode_page(response.read())
         except VerificationError:
             raise
-        except Exception as e:
-            if attempt == 2:
-                raise VerificationError(f"{kind}/{region}/{month}: {type(e).__name__}") from None
-            time.sleep(2 ** attempt)
+        except Exception as error:
+            label = type(error).__name__
+            if isinstance(error, urllib.error.HTTPError):
+                label += f" (HTTP {error.code})"
+            if attempt == len(RETRY_DELAYS) or not retryable_connection_error(error):
+                raise VerificationError(f"{kind}/{region}/{month}: {label}") from None
+            delay = RETRY_DELAYS[attempt]
+            print(f"{kind}/{region}/{month} page {page}: {label}; retry in {delay}s", file=sys.stderr)
+            time.sleep(delay)
 
 def fetch_month(key, region, month, kind):
     seen = 0
