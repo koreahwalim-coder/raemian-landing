@@ -1,5 +1,8 @@
 import datetime as dt
 import unittest
+from unittest.mock import Mock, patch
+import urllib.error
+import ssl
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -51,6 +54,32 @@ class TestRefresh(unittest.TestCase):
         rows,_=m.choose(ts+[ts[-1]],[])
         self.assertEqual(len(rows),20)
         self.assertEqual(rows[0][0],"26.12.21")
+    def test_transient_connection_recovery(self):
+        response=Mock()
+        response.__enter__=Mock(return_value=response)
+        response.__exit__=Mock(return_value=False)
+        response.read.return_value=b"<response><header><resultCode>000</resultCode></header><body><totalCount>0</totalCount></body></response>"
+        failures=[urllib.error.URLError("sensitive test URL")] * 3
+        with patch.object(m.urllib.request,"urlopen",side_effect=failures+[response]) as fetch, patch.object(m.time,"sleep") as sleep:
+            self.assertEqual(m.fetch_page("dummy-key","26260","202612","sale",1),(0,[]))
+            self.assertEqual(fetch.call_count,4)
+            self.assertEqual([call.args[0] for call in sleep.call_args_list],[2,15,60])
+    def test_retry_exhaustion_sanitized(self):
+        with patch.object(m.urllib.request,"urlopen",side_effect=urllib.error.URLError("secret-value")) as fetch, patch.object(m.time,"sleep") as sleep:
+            with self.assertRaises(m.VerificationError) as error:
+                m.fetch_page("dummy-key","26260","202612","rent",1)
+            self.assertEqual(fetch.call_count,5)
+            self.assertEqual(sleep.call_count,4)
+            self.assertNotIn("secret-value",str(error.exception))
+    def test_nonretryable_denial_and_certificate(self):
+        errors=[urllib.error.HTTPError("https://example.test/?secret=hidden",403,"Forbidden",None,None),
+                urllib.error.URLError(ssl.SSLCertVerificationError("untrusted"))]
+        for error in errors:
+            with patch.object(m.urllib.request,"urlopen",side_effect=error) as fetch, patch.object(m.time,"sleep") as sleep:
+                with self.assertRaises(m.VerificationError):
+                    m.fetch_page("dummy-key","26260","202612","sale",1)
+                self.assertEqual(fetch.call_count,1)
+                sleep.assert_not_called()
     def test_html_preservation(self):
         rows=[(f"26.12.{i:02}","59㎡ [26], 2층",f"{i}만") for i in range(1,21)]
         fragment="<h3>최근 매매 실거래가(26.12.28 업데이트)</h3>\n        <table>\n<tr><th>거래일</th></tr>\n"+"".join(f'<tr><td>{d}</td><td>{s}</td><td class="price">{p}</td></tr>\n' for d,s,p in rows)+"</table>"
